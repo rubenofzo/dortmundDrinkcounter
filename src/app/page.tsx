@@ -14,15 +14,15 @@ import { roomChartData } from "@/lib/rooms";
 import { blockChartData } from "@/lib/hours";
 import { getMe } from "@/lib/identity";
 import { loadAt } from "@/lib/metabolism";
-import { blockStart, dayKey } from "@/lib/time";
+import { blockStart, dayKey, isTripOver, shownMoment } from "@/lib/time";
 
 export default async function HomePage({ searchParams }: { searchParams: Promise<{ pick?: string }> }) {
   const [hub, sp] = await Promise.all([getHub(), searchParams]);
   const me = await getMe(hub);
   const picking = !me || sp.pick === "1";
 
-  const today = dayKey(hub.now);
-  const thisBlock = blockStart(hub.now);
+  const today = dayKey(shownMoment(hub.now));
+  const thisBlock = blockStart(shownMoment(hub.now));
   const tiles: TileData[] = hub.players
     .map((p) => {
       const mine = hub.drinks.filter((d) => d.playerId === p.id);
@@ -47,7 +47,7 @@ export default async function HomePage({ searchParams }: { searchParams: Promise
 
   return (
     <div className="flex flex-col gap-4 md:gap-6">
-      <TripStrip now={hub.now} drinks={hub.drinks.length} points={formatPoints(totalPoints)} hourPoints={formatPoints(hourPoints)} />
+      <TripStrip now={hub.now} over={isTripOver(hub.now)} drinks={hub.drinks.length} points={formatPoints(totalPoints)} hourPoints={formatPoints(hourPoints)} />
       <PeopleGrid tiles={tiles} menu={menu} />
       <ThisHourBoard hub={hub} meId={me?.id} />
       <LatestFeed hub={hub} />

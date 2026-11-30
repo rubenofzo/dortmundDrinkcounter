@@ -9,6 +9,7 @@ import { getMe, setMe } from "@/lib/identity";
 import { addMeSchema, logDrinkSchema, rateLimitRemaining, type LogDrinkInput, type LogResult } from "@/lib/logging";
 import { cleanName, normalizeName, slugify } from "@/lib/names";
 import { recategorise } from "@/lib/recategorise";
+import { isTripOver } from "@/lib/time";
 
 type Simple = { ok: true } | { ok: false; error: string };
 
@@ -60,6 +61,7 @@ export async function logDrink(input: LogDrinkInput): Promise<LogResult> {
   const parsed = logDrinkSchema.safeParse(input);
   if (!parsed.success) return { ok: false, error: "Couldn't read that drink, try again" };
   const { playerId, drinkTypeId, custom, ml } = parsed.data;
+  if (isTripOver(Date.now())) return { ok: false, error: "The weekend is over, the counter is closed" };
 
   const hub = await getHub();
   const me = await getMe(hub);

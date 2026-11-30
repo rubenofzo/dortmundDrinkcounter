@@ -13,6 +13,24 @@ export const TRIP_DAYS = ["2026-11-27", "2026-11-28", "2026-11-29"] as const;
 export const TRIP_START_MS = Date.UTC(2026, 10, 27, 11);
 export const TRIP_END_MS = Date.UTC(2026, 10, 30, 5);
 
+/**
+ * Time stops at the end of the trip: after Mon 06:00 the app's `now` stays there, so no new
+ * blocks, days or countdowns appear and every stat stays as it was when the weekend ended.
+ */
+export function frozenNow(ms: number): number {
+  return Math.min(ms, TRIP_END_MS);
+}
+
+/** True once the weekend is over (logging is closed, clocks stop). */
+export function isTripOver(ms: number): boolean {
+  return ms >= TRIP_END_MS;
+}
+
+/** The moment views show as "current": `now`, or the trip's last minute once it is over. */
+export function shownMoment(now: number): number {
+  return Math.min(now, TRIP_END_MS - 1);
+}
+
 export type BerlinParts = { year: number; month: number; day: number; hour: number; minute: number; weekday: string };
 
 const partsFormat = new Intl.DateTimeFormat("en-GB", {

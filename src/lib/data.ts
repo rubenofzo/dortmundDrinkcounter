@@ -5,6 +5,7 @@ import { cache } from "react";
 import { databaseUrl, getDb, schema } from "@/db";
 import { playerColor } from "./colors";
 import { CATEGORY_ICON, gramsOf, pointsOf, type Category, type DrinkKind } from "./drinks";
+import { frozenNow } from "./time";
 
 export type Player = { id: number; name: string; slug: string; colorIndex: number; color: string; roomId: number | null };
 
@@ -108,8 +109,8 @@ export const getHub = cache(async () => {
     drinks: all.filter((d) => d.deletedAt === null),
     /** Undone or deleted drinks (kept for the record, left out of every stat). */
     deletedDrinks: all.filter((d) => d.deletedAt !== null),
-    /** Request time, so server-rendered clocks and countdowns match the client. */
-    now: Date.now(),
+    /** Request time (frozen at the trip end), so server-rendered clocks and countdowns match the client. */
+    now: frozenNow(Date.now()),
   };
 });
 

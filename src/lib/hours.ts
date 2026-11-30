@@ -41,7 +41,7 @@ export function blockChartData(
   const series = shown.map((p) => ({ key: `p${p.id}`, name: p.name, color: p.color }));
   const byHour = pointsByBlock(scoped);
   const to = Math.max(now, scoped.at(-1)!.at);
-  const points = blocksBetween(scoped[0].at, Math.min(to, TRIP_END_MS)).map((h) => {
+  const points = blocksBetween(scoped[0].at, Math.min(to, TRIP_END_MS - 1)).map((h) => {
     const row = byHour.get(h);
     const point: ChartPoint = { label: blockLabel(h) };
     for (const p of shown) point[`p${p.id}`] = Math.round((row?.get(p.id) ?? 0) * 10) / 10;
