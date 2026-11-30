@@ -8,7 +8,7 @@ import { EmptyState, HallPanel, PageTitle, SectionTitle } from "@/components/ui"
 import type { Hub } from "@/lib/data";
 import { tripBlocks } from "@/lib/hours";
 import { blockWinners, rankDrinks } from "@/lib/leaderboard";
-import { blockEnd, blockLabel, blockStart, dayKey, dayLabel, TRIP_DAYS } from "@/lib/time";
+import { blockEnd, blockLabel, blockStart, dayKey, dayLabel, isTripOver, TRIP_DAYS } from "@/lib/time";
 
 export type Tab = "hour" | "day" | "weekend" | "rooms";
 const TABS: { key: Tab; label: string }[] = [
@@ -27,8 +27,9 @@ export function LeaderboardView({ hub, tab, h, d }: { hub: Hub; tab: Tab; h?: nu
   let body: React.ReactNode;
   if (tab === "hour") {
     const hours = tripBlocks(drinks, now);
-    const current = blockStart(now);
-    const fallback = hours.includes(current) ? current : hours[hours.length - 1];
+    // Once the weekend is over no block is live; the last one is shown by default.
+    const current = isTripOver(now) ? null : blockStart(now);
+    const fallback = current !== null && hours.includes(current) ? current : hours[hours.length - 1];
     const sel = h !== undefined && hours.includes(h) ? h : fallback;
     const chips: StripChip[] = hours.map((x) => ({
       key: String(x),
@@ -56,7 +57,7 @@ export function LeaderboardView({ hub, tab, h, d }: { hub: Hub; tab: Tab; h?: nu
     );
   } else if (tab === "day") {
     const today = dayKey(now);
-    const fallback = (TRIP_DAYS as readonly string[]).includes(today) ? today : TRIP_DAYS[0];
+    const fallback = (TRIP_DAYS as readonly string[]).includes(today) ? today : isTripOver(now) ? TRIP_DAYS[TRIP_DAYS.length - 1] : TRIP_DAYS[0];
     const sel = d && (TRIP_DAYS as readonly string[]).includes(d) ? d : fallback;
     const chips: StripChip[] = TRIP_DAYS.map((k) => ({
       key: k,
